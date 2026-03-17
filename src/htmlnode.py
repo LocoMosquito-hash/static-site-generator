@@ -1,5 +1,4 @@
 
-
 class HTMLNode:
     def __init__(self, tag=None, value=None, children=None, props=None):
         self.tag = tag
@@ -11,12 +10,14 @@ class HTMLNode:
         raise NotImplementedError("to_html method must be implemented by subclasses")
     
     def props_to_html(self):
-        result = [" "]
+        if self.props is None or not self.props:
+            return ""
+        result = []
         for key, value in self.props.items():
             if not value:
                 value = ""
             result.append(f'{key}={value}')
-        return " ".join(result)
+        return " " + " ".join(result)
     
     def __eq__(self, other):
         if not isinstance(other, HTMLNode):
@@ -27,4 +28,18 @@ class HTMLNode:
     def __repr__(self):
         return f"HTMLNode({self.tag}, {self.value}, {self.children}, {self.props})"
 
+class LeafNode(HTMLNode):
+    def __init__(self, tag, value, props=None):
+        super().__init__(tag=tag, value=value, props=props)
+
+    def to_html(self):
+        # return super().to_html()
+        if self.value is None:
+            raise ValueError("All leaf nodes must have a value.")
+        if not self.tag:
+            return self.value
+        return f"<{self.tag}{self.props_to_html()}>{self.value}</{self.tag}>"
+        
+    def __repr__(self):
+        return f"HTMLNode({self.tag}, {self.value}, {self.props})"
 
