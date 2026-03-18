@@ -46,3 +46,17 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
     dest = Path(dest_path)
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(full_html, encoding="utf-8")
+
+
+def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str) -> None:
+    content_dir = Path(dir_path_content)
+    dest_dir = Path(dest_dir_path)
+
+    for entry in content_dir.iterdir():
+        if entry.is_dir():
+            generate_pages_recursive(str(entry), template_path, str(dest_dir / entry.name))
+            continue
+
+        if entry.is_file() and entry.suffix == ".md":
+            dest_path = dest_dir / f"{entry.stem}.html"
+            generate_page(str(entry), template_path, str(dest_path))

@@ -1,9 +1,9 @@
 from textnode import TextNode, TextType
 from pathlib import Path
 import shutil
-from generate_page import generate_page
+from generate_page import generate_pages_recursive
 
-def copy_static_to_public(src, dst):
+def copy_static_to_public(src: str, dst: str) -> None:
     src_path = Path(src)
     dst_path = Path(dst)
     
@@ -14,7 +14,7 @@ def copy_static_to_public(src, dst):
     # Ensure the destination directory exists
     dst_path.mkdir(parents=True, exist_ok=True)
     
-    def _copy_recursive(current_src, current_dst):
+    def _copy_recursive(current_src: Path, current_dst: Path) -> None:
         for item in current_src.iterdir():
             src_item = current_src / item.name
             dst_item = current_dst / item.name
@@ -32,11 +32,11 @@ def copy_static_to_public(src, dst):
     # Start the recursive copy
     _copy_recursive(src_path, dst_path)
 
-def main():
+def main() -> None:
     # dummy_text_node = TextNode("This is some anchor text", TextType.LINK, url="https://www.boot.dev")
     # print(dummy_text_node)
     copy_static_to_public("static", "public")
-    generate_page("content/index.md", "template.html", "public/index.html")
+    generate_pages_recursive("content", "template.html", "public")
 
 
 if __name__ == "__main__":
