@@ -163,7 +163,7 @@ def markdown_to_html_node(markdown):
             # Remove leading '>' (and optional space) from each line.
             lines = [line[1:].lstrip() for line in block.split("\n")]
             quote_text = "\n".join(lines)
-            children.append(ParentNode("blockquote", [ParentNode("p", text_to_children(quote_text))]))
+            children.append(ParentNode("blockquote", text_to_children(quote_text)))
             continue
 
         if btype == blockType.UNORDERED_LIST:
@@ -237,6 +237,7 @@ def text_to_textnodes(text):
     nodes = [TextNode(text, TextType.TEXT)]
     nodes = split_nodes_delimiter(nodes, "![", TextType.IMAGE)
     nodes = split_nodes_delimiter(nodes, "[", TextType.LINK)
+    nodes = split_nodes_delimiter(nodes, "**", TextType.BOLD)
     nodes = split_nodes_delimiter(nodes, "*", TextType.BOLD)
     nodes = split_nodes_delimiter(nodes, "_", TextType.ITALIC)
     nodes = split_nodes_delimiter(nodes, "`", TextType.CODE)
