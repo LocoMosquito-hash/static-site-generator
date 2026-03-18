@@ -105,6 +105,92 @@ def extract_markdown_links(text):
     matches = re.findall(pattern, text)
     return matches
 
+# --- HTML conversion helpers --------------------------------------------------
+from htmlnode import ParentNode, LeafNode
+from textnode import text_node_to_html_node
+
+
+def text_to_children(text):
+    """Convert a markdown text string into a list of HTMLNode children.
+
+    This applies inline markdown parsing (bold, italic, code, links, images) to the
+    provided text and returns a list of HTMLNode objects.
+    """
+    text_nodes = text_to_textnodes(text)
+    # Remove any nodes representing empty text to keep the HTML tree clean.
+    text_nodes = [n for n in text_nodes if n.text != ""]
+    return [text_node_to_html_node(node) for node in text_nodes]
+
+
+def markdown_to_html_node(markdown):
+    """Convert a full markdown document into a single parent HTMLNode.
+
+    The returned node is a <div> whose children are the HTML representations of
+    each markdown block.
+    """
+    blocks = markdown_to_blocks(markdown)
+    if not blocks:
+        # Keep an empty parent node to avoid ParentNode requiring children.
+        return ParentNode("div", [LeafNode(None, "")])
+
+    children = []
+    for block in blocks:
+        btype = block_to_block_type(block)
+
+        if btype == blockType.PARAGRAPH:
+            children.append(ParentNode("p", text_to_children(block)))
+            continue
+
+        if btype == blockType.HEADING:
+            # Determine heading level based on leading number of '#'
+            first_line = block.split("\n", 1)[0]
+            hash_count = len(first_line) - len(first_line.lstrip("#"))
+            level = min(max(hash_count, 1), 6)
+            text = first_line[hash_count:].lstrip()
+            children.append(ParentNode(f"h{level}", text_to_children(text)))
+            continue
+
+        if btype == blockType.CODE:
+            # Preserve raw code text; do not apply inline parsing.
+            # Strip the opening and closing backticks.
+            inner = block[3:-3]
+            inner = inner.lstrip("\n").rstrip("\n")
+            code_node = LeafNode("code", inner)
+            children.append(ParentNode("pre", [code_node]))
+            continue
+
+        if btype == blockType.QUOTE:
+            # Remove leading '>' (and optional space) from each line.
+            lines = [line[1:].lstrip() for line in block.split("\n")]
+            quote_text = "\n".join(lines)
+            children.append(ParentNode("blockquote", [ParentNode("p", text_to_children(quote_text))]))
+            continue
+
+        if btype == blockType.UNORDERED_LIST:
+            items = []
+            for line in block.split("\n"):
+                # Remove the leading '- ' from each item.
+                item_text = line[2:].lstrip()
+                items.append(ParentNode("li", text_to_children(item_text)))
+            children.append(ParentNode("ul", items))
+            continue
+
+        if btype == blockType.ORDERED_LIST:
+            items = []
+            for line in block.split("\n"):
+                # Remove leading 'N. ' from each item.
+                dot_index = line.find('.')
+                item_text = line[dot_index + 1 :].lstrip()
+                items.append(ParentNode("li", text_to_children(item_text)))
+            children.append(ParentNode("ol", items))
+            continue
+
+        # Fallback to paragraph.
+        children.append(ParentNode("p", text_to_children(block)))
+
+    return ParentNode("div", children)
+
+
 def split_nodes_image(old_nodes):
     new_nodes = []
     for node in old_nodes:
