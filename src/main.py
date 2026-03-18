@@ -1,6 +1,7 @@
 from textnode import TextNode, TextType
 from pathlib import Path
 import shutil
+import sys
 from generate_page import generate_pages_recursive
 
 def copy_static_to_public(src: str, dst: str) -> None:
@@ -35,8 +36,9 @@ def copy_static_to_public(src: str, dst: str) -> None:
 def main() -> None:
     # dummy_text_node = TextNode("This is some anchor text", TextType.LINK, url="https://www.boot.dev")
     # print(dummy_text_node)
-    copy_static_to_public("static", "public")
-    generate_pages_recursive("content", "template.html", "public")
+    basepath = sys.argv[1] if len(sys.argv) > 1 else "/"
+    copy_static_to_public("static", "docs")
+    generate_pages_recursive("content", "template.html", "docs", basepath)
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ def extract_title(markdown: str) -> str:
     raise ValueError("No h1 header found")
 
 
-def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+def generate_page(from_path: str, template_path: str, dest_path: str, basepath: str) -> None:
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     markdown = Path(from_path).read_text(encoding="utf-8")
@@ -42,21 +42,28 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
     title = extract_title(markdown)
 
     full_html = template.replace("{{ Title }}", title).replace("{{ Content }}", content_html)
+    if not basepath:
+        basepath = "/"
+    if not basepath.startswith("/"):
+        basepath = f"/{basepath}"
+    if not basepath.endswith("/"):
+        basepath = f"{basepath}/"
+    full_html = full_html.replace('href="/', f'href="{basepath}').replace('src="/', f'src="{basepath}')
 
     dest = Path(dest_path)
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(full_html, encoding="utf-8")
 
 
-def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str) -> None:
+def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str, basepath: str) -> None:
     content_dir = Path(dir_path_content)
     dest_dir = Path(dest_dir_path)
 
     for entry in content_dir.iterdir():
         if entry.is_dir():
-            generate_pages_recursive(str(entry), template_path, str(dest_dir / entry.name))
+            generate_pages_recursive(str(entry), template_path, str(dest_dir / entry.name), basepath)
             continue
 
         if entry.is_file() and entry.suffix == ".md":
             dest_path = dest_dir / f"{entry.stem}.html"
-            generate_page(str(entry), template_path, str(dest_path))
+            generate_page(str(entry), template_path, str(dest_path), basepath)

@@ -25,7 +25,7 @@ class TestTextNode(unittest.TestCase):
     # Add more tests for different tag types.
     def test_leaf_to_html_a(self):
         node = LeafNode(tag="a", value="Google", props={"href": "https://www.google.com"})
-        self.assertEqual(node.to_html(), "<a href=https://www.google.com>Google</a>")
+        self.assertEqual(node.to_html(), '<a href="https://www.google.com">Google</a>')
         
     def test_leaf_to_html_no_tag(self):
         node = LeafNode(tag=None, value="Just some text")

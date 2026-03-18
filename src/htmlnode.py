@@ -14,9 +14,9 @@ class HTMLNode:
             return ""
         result = []
         for key, value in self.props.items():
-            if not value:
+            if value is None:
                 value = ""
-            result.append(f'{key}={value}')
+            result.append(f'{key}="{value}"')
         return " " + " ".join(result)
     
     def __eq__(self, other):
