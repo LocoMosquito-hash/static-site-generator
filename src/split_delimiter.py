@@ -146,3 +146,9 @@ def text_to_textnodes(text):
     nodes = split_nodes_delimiter(nodes, "_", TextType.ITALIC)
     nodes = split_nodes_delimiter(nodes, "`", TextType.CODE)
     return nodes
+
+def markdown_to_blocks(markdown):
+    blocks = markdown.split('\n\n')
+    stripped_blocks = [block.strip() for block in blocks]
+    non_empty_blocks = [block for block in stripped_blocks if block]
+    return non_empty_blocks

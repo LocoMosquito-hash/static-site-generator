@@ -2,7 +2,7 @@ import unittest
 
 from split_delimiter import extract_markdown_images, split_nodes_delimiter, extract_markdown_links, text_to_textnodes
 from textnode import TextNode, TextType, text_node_to_html_node
-from split_delimiter import split_nodes_delimiter
+from split_delimiter import split_nodes_delimiter, markdown_to_blocks
 
 
 class TestTextNode(unittest.TestCase):
@@ -159,6 +159,43 @@ class TestTextNode(unittest.TestCase):
             TextNode("image", TextType.IMAGE, url="https://i.imgur.com/zjjcJKZ.png"),
         ]
         self.assertEqual(nodes, expected_nodes)
+
+    def test_markdown_to_blocks(self):
+        md = """
+This is **bolded** paragraph
+
+This is another paragraph with _italic_ text and `code` here
+This is the same paragraph on a new line
+
+- This is a list
+- with items
+"""
+        blocks = markdown_to_blocks(md)
+        self.assertEqual(
+            blocks,
+            [
+                "This is **bolded** paragraph",
+                "This is another paragraph with _italic_ text and `code` here\nThis is the same paragraph on a new line",
+                "- This is a list\n- with items",
+            ],
+        )    
+
+    def test_markdown_to_blocks_empty_lines(self):
+        md = """
+This is a paragraph with empty lines before and after
     
+"""
+        blocks = markdown_to_blocks(md)
+        self.assertEqual(blocks, ["This is a paragraph with empty lines before and after"])
+
+
+    def test_markdown_to_blocks_only_empty_lines(self):
+        md = """
+
+"""
+        blocks = markdown_to_blocks(md)
+        self.assertEqual(blocks, [])
+
+
 if __name__ == "__main__":
     unittest.main()
