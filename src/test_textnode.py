@@ -1,6 +1,6 @@
 import unittest
 
-from split_delimiter import extract_markdown_images, split_nodes_delimiter, extract_markdown_links
+from split_delimiter import extract_markdown_images, split_nodes_delimiter, extract_markdown_links, text_to_textnodes
 from textnode import TextNode, TextType, text_node_to_html_node
 from split_delimiter import split_nodes_delimiter
 
@@ -101,5 +101,64 @@ class TestTextNode(unittest.TestCase):
             )
         self.assertListEqual([("link", "https://www.boot.dev")], matches)
 
+    def test_split_nodes_image(self):
+        node = TextNode("This is text with an ![image](https://i.imgur.com/zjjcJKZ.png)", TextType.TEXT)
+        new_nodes = split_nodes_delimiter([node], "![", TextType.IMAGE)
+        expected_nodes = [
+            TextNode("This is text with an ", TextType.TEXT),
+            TextNode("image", TextType.IMAGE, url="https://i.imgur.com/zjjcJKZ.png"),
+        ]
+        self.assertEqual(new_nodes, expected_nodes)
+
+    def test_split_nodes_link(self):
+        node = TextNode("This is text with a [link](https://www.boot.dev)", TextType.TEXT)
+        new_nodes = split_nodes_delimiter([node], "[", TextType.LINK)
+        expected_nodes = [
+            TextNode("This is text with a ", TextType.TEXT),
+            TextNode("link", TextType.LINK, url="https://www.boot.dev"),
+        ]
+        self.assertEqual(new_nodes, expected_nodes)
+
+    def test_split_nodes_link_and_image(self):
+        node = TextNode("This is text with a [link](https://www.boot.dev) and an ![image](https://i.imgur.com/zjjcJKZ.png)", TextType.TEXT)
+        new_nodes = split_nodes_delimiter([node], "[", TextType.LINK)
+        new_nodes = split_nodes_delimiter(new_nodes, "![", TextType.IMAGE)
+        expected_nodes = [
+            TextNode("This is text with a ", TextType.TEXT),
+            TextNode("link", TextType.LINK, url="https://www.boot.dev"),
+            TextNode(" and an ", TextType.TEXT),
+            TextNode("image", TextType.IMAGE, url="https://i.imgur.com/zjjcJKZ.png"),
+        ]
+        self.assertEqual(new_nodes, expected_nodes)
+
+    def test_text_to_textnodes_text(self):
+        text = "This is some plain text."
+        nodes = text_to_textnodes(text)
+        expected_nodes = [TextNode("This is some plain text.", TextType.TEXT)]
+        self.assertEqual(nodes, expected_nodes)
+
+    def test_text_to_textnodes_bold_and_italic(self):
+        text = "This is some *bold* text and some _italic_ text."
+        nodes = text_to_textnodes(text)
+        expected_nodes = [
+            TextNode("This is some ", TextType.TEXT),
+            TextNode("bold", TextType.BOLD),
+            TextNode(" text and some ", TextType.TEXT),
+            TextNode("italic", TextType.ITALIC),
+            TextNode(" text.", TextType.TEXT),
+        ]
+        self.assertEqual(nodes, expected_nodes)
+
+    def test_text_to_textnodes_link_and_image(self):
+        text = "This is a [link](https://www.boot.dev) and an ![image](https://i.imgur.com/zjjcJKZ.png)"
+        nodes = text_to_textnodes(text)
+        expected_nodes = [
+            TextNode("This is a ", TextType.TEXT),
+            TextNode("link", TextType.LINK, url="https://www.boot.dev"),
+            TextNode(" and an ", TextType.TEXT),
+            TextNode("image", TextType.IMAGE, url="https://i.imgur.com/zjjcJKZ.png"),
+        ]
+        self.assertEqual(nodes, expected_nodes)
+    
 if __name__ == "__main__":
     unittest.main()
